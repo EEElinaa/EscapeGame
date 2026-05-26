@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project</title>
+    <base href="/EscapeGame/" />
+    <link rel="preload" id="webassembly" />
+    <link rel="stylesheet" href="lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="Project.styles.css" rel="stylesheet" />
+    <script type="importmap"></script>
+</head>
+
+<body>
+    <div id="app">
+        <svg class="loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text"></div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <span class="dismiss">🗙</span>
+    </div>
+    <script src="_framework/blazor.webassembly#[.{fingerprint}].js"></script>
+    <script>
+    let canvas, ctx;
+    
+    window.initRaycaster = function(dotNetHelper) {
+        canvas = document.getElementById('gameCanvas');
+        if (!canvas) {
+            canvas = document.createElement('canvas');
+            canvas.id = 'gameCanvas';
+            canvas.width = 800;
+            canvas.height = 400;
+            canvas.style.width = '100%';
+            canvas.style.height = 'auto';
+            document.querySelector('.game-canvas')?.appendChild(canvas);
+        }
+        ctx = canvas.getContext('2d');
+        
+        canvas.addEventListener('click', () => dotNetHelper.invokeMethodAsync('OnCanvasClick'));
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            dotNetHelper.invokeMethodAsync('OnKeyPress', key);
+            e.preventDefault();
+        });
+        canvas.focus();
+        dotNetHelper.invokeMethodAsync('OnCanvasLoaded');
+    };
+    
+    window.drawColumn = function(x, top, bottom, r, g, b) {
+        if (!ctx) return;
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.fillRect(x, top, 1, bottom - top);
+        
+        if (top > 0) {
+            ctx.fillStyle = '#222';
+            ctx.fillRect(x, 0, 1, top);
+        }
+        if (bottom < canvas.height) {
+            ctx.fillStyle = '#444';
+            ctx.fillRect(x, bottom, 1, canvas.height - bottom);
+        }
+    };
+    
+    window.drawSprite = function(x, y, size, r, g, b) {
+        if (!ctx) return;
+        ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.fillRect(x - size/2, y - size/2, size, size);
+    };
+</script>
+<script>
+    let canvas3d, ctx3d;
+    
+    window.init3DRenderer = function(dotNetHelper) {
+        canvas3d = document.getElementById('mazeCanvas');
+        if (!canvas3d) return;
+        ctx3d = canvas3d.getContext('2d');
+        canvas3d.focus();
+        
+        canvas3d.addEventListener('click', () => canvas3d.focus());
+        
+        window.addEventListener('keydown', (e) => {
+            const key = e.key;
+            dotNetHelper.invokeMethodAsync('OnKeyPress', key);
+            if (key === 'ArrowUp' || key === 'ArrowDown' || key === 'ArrowLeft' || key === 'ArrowRight' || 
+                key === 'w' || key === 's' || key === 'a' || key === 'd') {
+                e.preventDefault();
+            }
+        });
+    };
+    
+    window.draw3DColumn = function(x, top, bottom, r, g, b) {
+        if (!ctx3d) return;
+        ctx3d.fillStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx3d.fillRect(x, top, 1, bottom - top);
+        
+        if (top > 0) {
+            ctx3d.fillStyle = '#0a0a1a';
+            ctx3d.fillRect(x, 0, 1, top);
+        }
+        if (bottom < canvas3d.height) {
+            ctx3d.fillStyle = '#1a1a2a';
+            ctx3d.fillRect(x, bottom, 1, canvas3d.height - bottom);
+        }
+    };
+</script>
+
+</body>
+
+</html>
